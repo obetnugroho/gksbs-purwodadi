@@ -163,6 +163,7 @@ nav #gear{position:static;flex:0 0 46px;width:46px;height:auto;border:0;border-b
 footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <header>
@@ -206,7 +207,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 </div>
 <div class="card" id="detail" data-cid="detail"></div>
 <div class="card" data-cid="akan"><h2>Akan datang</h2><div id="upcoming"></div></div>
-<div class="card" data-cid="jadwal"><h2>Jadwal 2 bulan ke depan</h2><div id="j2b"></div></div>
+<div class="card" data-cid="jadwal"><h2>Jadwal 2 bulan ke depan</h2><div class="wbar" id="xlbar"></div><div id="j2b"></div></div>
 </section>
 
 <section id="warta"><div id="wartaApp"></div></section>
@@ -471,6 +472,7 @@ nav #gear{position:static;flex:0 0 46px;width:46px;height:auto;border:0;border-b
 footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 <\/style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>
 <\/head>
 <body>
 <header>
@@ -514,7 +516,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 <\/div>
 <div class="card" id="detail" data-cid="detail"><\/div>
 <div class="card" data-cid="akan"><h2>Akan datang<\/h2><div id="upcoming"><\/div><\/div>
-<div class="card" data-cid="jadwal"><h2>Jadwal 2 bulan ke depan<\/h2><div id="j2b"><\/div><\/div>
+<div class="card" data-cid="jadwal"><h2>Jadwal 2 bulan ke depan<\/h2><div class="wbar" id="xlbar"><\/div><div id="j2b"><\/div><\/div>
 <\/section>
 
 <section id="warta"><div id="wartaApp"><\/div><\/section>
@@ -645,7 +647,7 @@ function ibd(k){var b=IBADAH[k];if(!b)return '';
 // Label tambahan (lab): 'Baptis', 'Baptis Anak', 'Baptis Sidi', 'Baptis Dewasa'. Indeks wilayah: 0=13A, 1=19A, 2=TA, 3=GR, 4=WTS, 5=BKR
 var NOTE={'2026-12-06':{2:{lab:['Tuan rumah Musyawarah Majelis (13.00 WIB)']}},'2027-01-03':{3:{lab:['Tuan rumah Musyawarah Majelis (13.00 WIB)']}},'2026-11-29':{0:{lab:['Baptis Anak'],t:['Diberikan baptis: Jayden Yosia Sagara','Orang tua: Kelvin Apriliano & Cipta Ritmi Bestarina'],l:['<div class="mu">Diberikan baptis:<\/div><div><b>Jayden Yosia Sagara<\/b><\/div><div class="mu" style="margin-top:4px">Orang tua: Kelvin Apriliano &amp; Cipta Ritmi Bestarina<\/div>']}}};
 // Perjamuan Kudus per tanggal: daftar indeks wilayah (0=13A, 1=19A, 2=TA, 3=GR, 4=WTS, 5=BKR). Pendeta tanpa PK = tidak dicantumkan di sini.
-var PKMAP={'2026-11-01':[1, 5],'2026-11-08':[2],'2026-11-15':[],'2026-11-22':[3],'2026-11-29':[0],'2026-12-06':[4],'2026-12-13':[5],'2026-12-20':[],'2026-12-25':[],'2026-12-27':[],'2027-01-01':[],'2027-01-03':[0, 3],'2027-01-10':[1],'2027-01-17':[2],'2027-01-24':[4],'2027-01-31':[5],'2027-02-07':[4, 3],'2027-02-14':[0],'2027-02-21':[1],'2027-02-28':[2],'2027-03-07':[5, 4],'2027-03-14':[3],'2027-03-21':[0],'2027-03-28':[1],'2027-04-04':[0, 2],'2027-04-11':[5],'2027-04-18':[4],'2027-04-25':[3],'2027-05-02':[1, 0],'2027-05-09':[2],'2027-05-16':[5],'2027-05-23':[4],'2027-05-30':[3],'2027-06-06':[2, 1],'2027-06-13':[0],'2027-06-20':[5],'2027-06-27':[4]};
+var PKMAP={'2026-11-01':[1, 5],'2026-11-08':[2],'2026-11-15':[],'2026-11-22':[3],'2026-11-29':[0],'2026-12-06':[4,5],'2026-12-13':[],'2026-12-20':[],'2026-12-25':[],'2026-12-27':[],'2027-01-01':[],'2027-01-03':[0, 3],'2027-01-10':[1],'2027-01-17':[2],'2027-01-24':[4],'2027-01-31':[5],'2027-02-07':[4, 3],'2027-02-14':[0],'2027-02-21':[1],'2027-02-28':[2],'2027-03-07':[5, 4],'2027-03-14':[3],'2027-03-21':[0],'2027-03-28':[1],'2027-04-04':[0, 2],'2027-04-11':[5],'2027-04-18':[4],'2027-04-25':[3],'2027-05-02':[1, 0],'2027-05-09':[2],'2027-05-16':[5],'2027-05-23':[4],'2027-05-30':[3],'2027-06-06':[2, 1],'2027-06-13':[0],'2027-06-20':[5],'2027-06-27':[4]};
 // Rencana Perjamuan Kudus Jan-Jun 2027: [indeks wilayah, pelayan, 1 = tuan rumah Musyawarah Majelis]
 var PKPLAN={"2027-01-03":[[3,"Pdt. Yohanes",1],[0,"Pdt. Heri"]],"2027-01-10":[[1,"Pdt. Heri"]],"2027-01-17":[[2,"Pdt. Heri"]],"2027-01-24":[[4,"Pdt. Heri"]],"2027-01-31":[[5,"Pdt. Heri"]],"2027-02-07":[[4,"Pdt. Yohanes",1],[3,"Pdt. Heri"]],"2027-02-14":[[0,"Pdt. Heri"]],"2027-02-21":[[1,"Pdt. Heri"]],"2027-02-28":[[2,"Pdt. Heri"]],"2027-03-07":[[5,"Pdt. Yohanes",1],[4,"Pdt. Heri"]],"2027-03-14":[[3,"Pdt. Heri"]],"2027-03-21":[[0,"Pdt. Heri"]],"2027-03-28":[[1,"Pdt. Heri"]],"2027-04-04":[[0,"Pdt. Yohanes",1],[2,"Pdt. Heri"]],"2027-04-11":[[5,"Pdt. Heri"]],"2027-04-18":[[4,"Pdt. Heri"]],"2027-04-25":[[3,"Pdt. Heri"]],"2027-05-02":[[1,"Pdt. Yohanes",1],[0,"Pdt. Heri"]],"2027-05-09":[[2,"Pdt. Heri"]],"2027-05-16":[[5,"Pdt. Heri"]],"2027-05-23":[[4,"Pdt. Heri"]],"2027-05-30":[[3,"Pdt. Heri"]],"2027-06-06":[[2,"Pdt. Yohanes",1],[1,"Pdt. Heri"]],"2027-06-13":[[0,"Pdt. Heri"]],"2027-06-20":[[5,"Pdt. Heri"]],"2027-06-27":[[4,"Pdt. Heri"]]};
 function isPK(k,i){var a=PKMAP[k];return !!a&&a.indexOf(i)>=0}
@@ -673,8 +675,8 @@ var JADWAL={
 '2026-11-15':['Pnt. Skunda','Pnt. Tego','Dkn. Igun','Pnt. Agus','Dkn. Widi','Pnt. Waluyo'],
 '2026-11-22':['Pnt. Darwin','Dkn. Niel','Pnt. Manto','Pdt. Heri','Pnt. Waris','Dkn. Ana'],
 '2026-11-29':['Pdt. Heri','Dkn. Widi','Pnt. Ngatemu','Dkn. Sulis','Pnt. Manto','Pnt. Waluyo'],
-'2026-12-06':['Pnt. Skunda','Pdt. Heri','Pnt. Dalimin','Pnt. Sutris','Pdt. Yohanes','Pnt. Rini'],
-'2026-12-13':['Pnt. Sigit','Dkn. Igun','Pnt. Agus','Pnt. Manto','Pnt. Nur','Pdt. Heri'],
+'2026-12-06':['Pnt. Skunda','Dkn. Igun','Pnt. Dalimin','Pnt. Sutris','Pdt. Yohanes','Pdt. Heri'],
+'2026-12-13':['Pnt. Sigit','Pdt. Heri','Pnt. Ngatemu','Pnt. Agus','Pnt. Nur','Pnt. Rini'],
 '2026-12-20':['Pnt. Obet','Dkn. Widi','Pdt. Heri','Dkn. Sulis','Dkn. Niel','Pnt. Waluyo'],
 '2026-12-25':['Pdt. Heri','Pnt. Manto','Pnt. Dalimin','Pnt. Sutris','Pnt. Waris','Pnt. Darwin'],
 '2026-12-27':['Pnt. Skunda','Pnt. Tego','Dkn. Igun','Dkn. Niel','Pdt. Heri','Dkn. Ana'],
@@ -930,6 +932,171 @@ function drawJ2b(){
     h+='<\/tr>'});
   el.innerHTML=h+'<\/tbody><\/table><\/div><p class="mu" style="margin:8px 0 0">PK = Perjamuan Kudus \u00b7 MM = tuan rumah Musyawarah Majelis (13.00 WIB) \u00b7 \u2013 = belum disusun<\/p>';
 }
+function pad2(n){return (n<10?'0':'')+n}
+function saveFile(blob,name){
+  if(window.claude&&claude.use){claude.use('downloads').then(function(dl){if(dl)return dl.save({filename:name,data:blob});dlFallback(blob,name)}).catch(function(e){if(e&&e.code==='declined')return;toast('Gagal menyimpan berkas.')})}
+  else dlFallback(blob,name);
+}
+function monthKeys(){var s={};Object.keys(JADWAL).concat(Object.keys(PKPLAN)).forEach(function(k){s[k.slice(0,7)]=1});return Object.keys(s).sort()}
+function monthLabel(ym){var p=ym.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function xlRange(v){
+  if(v==='next2'){var to=addMonths(todayK,2);return {from:todayK,to:to,label:'2 bulan ke depan ('+fmt(todayK).split(', ')[1]+' sampai '+fmt(to).split(', ')[1]+')',file:'2-bulan-ke-depan'}}
+  var p=v.split('-'),last=new Date(+p[0],+p[1],0).getDate();return {from:v+'-01',to:v+'-'+pad2(last),label:monthLabel(v),file:BLN[+p[1]-1]+'-'+p[0]};
+}
+function xlRows(r){
+  var ks=Object.keys(JADWAL).concat(Object.keys(PKPLAN)).filter(function(k,i,a){return a.indexOf(k)===i&&k>=r.from&&k<=r.to}).sort();
+  var R=[['Jadwal Pelayanan Majelis GKSBS Purwodadi - '+r.label],[],['Tanggal','Ibadah','Tema'].concat(WIL.map(function(w){return w[0]+' '+w[1]+' ('+w[2]+')'}),['Keterangan'])];
+  ks.forEach(function(k){
+    var J=JADWAL[k],P=PKPLAN[k]||[],hs=hostOf(k),I=IBADAH[k],ket=[],row=[fmt(k),I?I.n:'',I?I.t:''];
+    WIL.forEach(function(w,i){
+      var nm=J?J[i]:'';if(!J)P.forEach(function(x){if(x[0]===i)nm=x[1]});
+      var c=nm?(FULL[nm]||nm):'-';
+      if(nm&&isPK(k,i))c+=' (PK)';
+      if(hs.indexOf(i)>=0)c+=' (MM)';
+      row.push(c);
+      var N=NOTE[k]&&NOTE[k][i];
+      if(N){var tx=(N.lab||[]).filter(function(x){return x.indexOf('Musyawarah')<0}).join(', ');if(N.t)tx+=(tx?': ':'')+N.t.join('; ');if(tx)ket.push(w[0]+': '+tx)}
+    });
+    ITEMS.filter(function(e){return e.d===k}).forEach(function(e){ket.push((e.type==='info'?'Info: ':'Agenda: ')+e.t+(tm(e)?' ('+tm(e)+')':'')+(e.tp?' - '+e.tp:''))});
+    row.push(ket.join(' | '));R.push(row);
+  });
+  R.push([],['PK = Perjamuan Kudus; MM = tuan rumah Musyawarah Majelis (13.00 WIB); - = belum disusun']);
+  return R;
+}
+function exportXlsx(){
+  var r=xlRange($('xlsel').value),R=xlRows(r);
+  if(R.length<=6){toast('Belum ada jadwal pada periode itu.');return}
+  var name='Jadwal-GKSBS-Purwodadi-'+r.file;
+  if(window.XLSX){
+    var ws=XLSX.utils.aoa_to_sheet(R);ws['!cols']=[{wch:26},{wch:28},{wch:38},{wch:28},{wch:28},{wch:28},{wch:28},{wch:28},{wch:28},{wch:60}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Jadwal');
+    saveFile(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx');
+  }else{
+    var csv='\ufeff'+R.map(function(row){return row.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
+    saveFile(new Blob([csv],{type:'text/csv;charset=utf-8'}),name+'.csv');toast('Pembuat Excel belum siap, jadi diunduh sebagai CSV yang bisa dibuka di Excel.');
+  }
+}
+function jdData(r){
+  var ks=Object.keys(JADWAL).concat(Object.keys(PKPLAN)).filter(function(k,i,a){return a.indexOf(k)===i&&k>=r.from&&k<=r.to}).sort();
+  var rows=ks.map(function(k){
+    var J=JADWAL[k],P=PKPLAN[k]||[],hs=hostOf(k),I=IBADAH[k];
+    return {k:k,tgl:fmt(k),ib:I?I.n:'',cells:WIL.map(function(w,i){var nm=J?J[i]:'';if(!J)P.forEach(function(x){if(x[0]===i)nm=x[1]});return {t:nm?(FULL[nm]||nm):'',pd:nm&&nm.indexOf('Pdt.')===0?(PDT[nm]||'#d9d9d9'):null,pk:!!nm&&isPK(k,i),mm:hs.indexOf(i)>=0}})};
+  });
+  var ag=ITEMS.filter(function(e){return e.d>=r.from&&e.d<=r.to}).map(function(e){return fmt(e.d)+' - '+e.t+(tm(e)?' ('+tm(e)+')':'')+(e.tp?', '+e.tp:'')});
+  return {title:'Jadwal Pelayanan Majelis - '+r.label,rows:rows,ag:ag};
+}
+var KOP1='GEREJA KRISTEN SUMATERA BAGIAN SELATAN [GKSBS]',KOP2='Keputusan Dirjen Bimas Kristen (Protestan) Departemen Agama RI No. 100/1987  \u00b7  Anggota Persekutuan Gereja-gereja di Indonesia (PGI)',KOP3='Alamat : Purwodadi 13 A, Kec. Trimurjo, Kab. Lampung Tengah',LEG='PK = Perjamuan Kudus  \u00b7  MM = tuan rumah Musyawarah Majelis (13.00 WIB)  \u00b7  - = belum disusun';
+function makeJadwalPdf(d){
+  var JP=window.jspdf&&window.jspdf.jsPDF;if(!JP)return null;
+  var doc=new JP({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,M=10,CW=W-2*M,y=M,ac=hex2rgb(accentHex()),DK=[30,40,35],MU=[95,107,99],c0=34,cw=(CW-c0)/6;
+  function fnt(s,b,i,c){doc.setFont('helvetica',b?'bold':(i?'italic':'normal'));doc.setFontSize(s);var q=c||DK;doc.setTextColor(q[0],q[1],q[2])}
+  function lh(s){return s*0.36+0.8}
+  function head(){
+    doc.setFillColor(ac[0],ac[1],ac[2]);doc.rect(M,y,CW,10,'F');
+    fnt(8,1,0,[255,255,255]);doc.text('Tanggal',M+2,y+6.3);
+    WIL.forEach(function(w,i){var x=M+c0+i*cw;fnt(8.5,1,0,[255,255,255]);doc.text(w[0],x+cw/2,y+4.2,{align:'center'});fnt(6.5,0,0,[255,255,255]);doc.text(w[1]+' \u00b7 '+w[2].replace(' WIB',''),x+cw/2,y+8,{align:'center'})});
+    y+=10;
+  }
+  try{doc.addImage($('logo').textContent.trim(),'PNG',M,y,14,17.3)}catch(e){}
+  var cx=M+18+(CW-18)/2;
+  fnt(9,1);doc.text(KOP1,cx,y+3.5,{align:'center'});
+  fnt(15,1,0,ac);doc.text('PURWODADI',cx,y+9.2,{align:'center'});
+  fnt(6.5,0,0,MU);doc.text(KOP2,cx,y+12.8,{align:'center'});doc.text(KOP3,cx,y+15.8,{align:'center'});
+  y+=19.5;doc.setDrawColor(ac[0],ac[1],ac[2]);doc.setLineWidth(0.6);doc.line(M,y,W-M,y);doc.setLineWidth(0.2);doc.line(M,y+1,W-M,y+1);y+=5;
+  fnt(11,1);doc.text(d.title,M,y+3.5);y+=7;
+  head();
+  d.rows.forEach(function(r){
+    var cells=r.cells.map(function(c){fnt(7.5,c.pd?1:0);return {c:c,ls:c.t?doc.splitTextToSize(c.t,cw-3):['-']}});
+    var maxL=Math.max.apply(null,cells.map(function(x){return x.ls.length+(x.c.pk?1:0)+(x.c.mm?1:0)}));
+    fnt(8,1);var dl=doc.splitTextToSize(r.tgl,c0-3);fnt(6.5,0,1);var il=r.ib?doc.splitTextToSize(r.ib,c0-3):[];
+    var h=Math.max(maxL*lh(7.5)+3,dl.length*lh(8)+il.length*lh(6.5)+3,10);
+    if(y+h>H-M-4){doc.addPage();y=M;head()}
+    doc.setDrawColor(190,196,192);doc.setLineWidth(0.2);doc.rect(M,y,c0,h);
+    var yy=y+1.6;fnt(8,1);dl.forEach(function(l){doc.text(l,M+1.5,yy+lh(8)*0.78);yy+=lh(8)});fnt(6.5,0,1,MU);il.forEach(function(l){doc.text(l,M+1.5,yy+lh(6.5)*0.78);yy+=lh(6.5)});
+    cells.forEach(function(x,i){
+      var cx2=M+c0+i*cw;
+      if(x.c.pd){var f=hex2rgb(x.c.pd);doc.setFillColor(f[0],f[1],f[2]);doc.rect(cx2,y,cw,h,'F')}
+      doc.setDrawColor(190,196,192);doc.rect(cx2,y,cw,h);
+      var y2=y+1.6;fnt(7.5,x.c.pd?1:0,0,x.c.t?DK:MU);x.ls.forEach(function(l){doc.text(l,cx2+cw/2,y2+lh(7.5)*0.78,{align:'center'});y2+=lh(7.5)});
+      if(x.c.pk){fnt(7,1,0,x.c.pd?DK:ac);doc.text('PK',cx2+cw/2,y2+lh(7)*0.78,{align:'center'});y2+=lh(7.5)}
+      if(x.c.mm){fnt(7,1,0,x.c.pd?DK:ac);doc.text('MM',cx2+cw/2,y2+lh(7)*0.78,{align:'center'});y2+=lh(7.5)}
+    });
+    y+=h;
+  });
+  y+=4;
+  if(d.ag.length){if(y+12>H-M-4){doc.addPage();y=M}fnt(9,1,0,ac);doc.text('Agenda dan informasi',M,y+3.5);y+=6;d.ag.forEach(function(t){fnt(8);doc.splitTextToSize(t,CW).forEach(function(l){if(y+4>H-M-4){doc.addPage();y=M}doc.text(l,M+2,y+3);y+=lh(8)})});y+=2}
+  if(y+5>H-M-4){doc.addPage();y=M}fnt(7,0,1,MU);doc.text(LEG,M,y+3);
+  var n=doc.getNumberOfPages();if(n>1)for(var p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text('Hal. '+p+'/'+n,W/2,H-4,{align:'center'})}
+  return doc;
+}
+function makeJadwalJpg(d,cb){
+  var img=new Image(),done=false;
+  function go(){
+    if(done)return;done=true;
+    var ac=accentHex(),F='Arial, Helvetica, sans-serif',W=1700,M=40,CW=W-2*M,c0=190,cw=(CW-c0)/6;
+    function wrap(ctx,t,mw){var ws=String(t).split(' '),out=[],cur='';ws.forEach(function(w){var tt=cur?cur+' '+w:w;if(ctx.measureText(tt).width>mw&&cur){out.push(cur);cur=w}else cur=tt});if(cur)out.push(cur);return out}
+    function render(ctx,real,Hh){
+      function fT(t,x,yy){if(real)ctx.fillText(t,x,yy)}
+      function fR(x,yy,w,h){if(real)ctx.fillRect(x,yy,w,h)}
+      function sR(x,yy,w,h){if(real)ctx.strokeRect(x,yy,w,h)}
+      var y=M;if(real){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,Hh)}
+      var ok=img.naturalWidth>0,lw=ok?82:0;if(real&&ok)ctx.drawImage(img,M,y,82,102);
+      var cx=M+lw+14+(CW-lw-14)/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      ctx.fillStyle='#1f2a24';ctx.font='bold 21px '+F;fT(KOP1,cx,y+24);
+      ctx.fillStyle=ac;ctx.font='bold 40px '+F;fT('PURWODADI',cx,y+66);
+      ctx.fillStyle='#5d6b63';ctx.font='13px '+F;fT(KOP2,cx,y+88);fT(KOP3,cx,y+108);
+      y+=118;ctx.fillStyle=ac;fR(M,y,CW,4);fR(M,y+8,CW,2);y+=32;
+      ctx.textAlign='left';ctx.fillStyle='#1f2a24';ctx.font='bold 26px '+F;fT(d.title,M,y+20);y+=44;
+      ctx.fillStyle=ac;fR(M,y,CW,56);ctx.fillStyle='#ffffff';ctx.font='bold 16px '+F;fT('Tanggal',M+10,y+34);
+      ctx.textAlign='center';WIL.forEach(function(w,i){var x=M+c0+i*cw+cw/2;ctx.font='bold 19px '+F;fT(w[0],x,y+24);ctx.font='13px '+F;fT(w[1]+' \u00b7 '+w[2].replace(' WIB',''),x,y+44)});
+      y+=56;
+      d.rows.forEach(function(r){
+        ctx.font='bold 15px '+F;var dl=wrap(ctx,r.tgl,c0-18);ctx.font='italic 13px '+F;var ibt=r.ext?('Minggu berikutnya'+(r.ib?' \u00b7 '+r.ib:'')):r.ib;var il=ibt?wrap(ctx,ibt,c0-18):[];
+        var cells=r.cells.map(function(c){ctx.font=(c.pd?'bold ':'')+'15px '+F;return {c:c,ls:c.t?wrap(ctx,c.t,cw-16):['-']}});
+        var maxH=Math.max.apply(null,cells.map(function(x){return x.ls.length*20+(x.c.pk?24:0)+(x.c.mm?24:0)}))+18;
+        var h=Math.max(maxH,dl.length*20+il.length*18+18,54);
+        if(r.ext){ctx.fillStyle='#e3ece6';fR(M,y,c0,h)}ctx.strokeStyle='#bfc6c1';ctx.lineWidth=1;sR(M,y,c0,h);
+        ctx.textAlign='left';var yy=y+22;ctx.fillStyle='#1f2a24';ctx.font='bold 15px '+F;dl.forEach(function(l){fT(l,M+10,yy);yy+=20});ctx.fillStyle='#5d6b63';ctx.font='italic 13px '+F;il.forEach(function(l){fT(l,M+10,yy);yy+=18});
+        cells.forEach(function(x,i){
+          var cx0=M+c0+i*cw;if(x.c.pd){ctx.fillStyle=x.c.pd;fR(cx0,y,cw,h)}
+          ctx.strokeStyle='#bfc6c1';sR(cx0,y,cw,h);ctx.textAlign='center';var y2=y+24;
+          ctx.fillStyle=x.c.t?'#1f2a24':'#5d6b63';ctx.font=(x.c.pd?'bold ':'')+'15px '+F;x.ls.forEach(function(l){fT(l,cx0+cw/2,y2);y2+=20});
+          [x.c.pk?'PK':null,x.c.mm?'MM':null].forEach(function(tg){if(!tg)return;
+            var pw=40,px=cx0+cw/2-pw/2,py=y2-12;ctx.fillStyle=tg==='PK'?ac:'#ffffff';fR(px,py,pw,20);ctx.strokeStyle=ac;ctx.lineWidth=1.5;sR(px,py,pw,20);ctx.lineWidth=1;
+            ctx.fillStyle=tg==='PK'?'#ffffff':ac;ctx.font='bold 12px '+F;fT(tg,cx0+cw/2,py+15);y2+=24});
+        });
+        y+=h;
+      });
+      ctx.textAlign='left';y+=34;
+      if(d.ag.length){ctx.fillStyle=ac;ctx.font='bold 19px '+F;fT('Agenda dan informasi',M,y);y+=10;ctx.fillStyle='#1f2a24';ctx.font='15px '+F;d.ag.forEach(function(t){wrap(ctx,t,CW-20).forEach(function(l){y+=22;fT(l,M+10,y)})});y+=26}
+      ctx.fillStyle='#5d6b63';ctx.font='italic 13px '+F;fT(LEG,M,y);y+=M;
+      return y;
+    }
+    var tmp=document.createElement('canvas');tmp.width=W;tmp.height=10;
+    var Hh=Math.ceil(render(tmp.getContext('2d'),false,10));
+    var cv=document.createElement('canvas');cv.width=W;cv.height=Hh;render(cv.getContext('2d'),true,Hh);cb(cv);
+  }
+  img.onload=go;img.onerror=go;img.src=$('logo').textContent.trim();
+}
+function jdRangeName(){var r=xlRange($('xlsel').value);return {r:r,name:'Jadwal-GKSBS-Purwodadi-'+r.file}}
+function exportJadPdf(){
+  var o=jdRangeName(),d=jdData(o.r);if(!d.rows.length){toast('Belum ada jadwal pada periode itu.');return}
+  var doc=null;try{doc=makeJadwalPdf(d)}catch(e){doc=null}
+  if(!doc){toast('Pembuat PDF belum siap. Coba lagi sebentar.');return}
+  saveFile(doc.output('blob'),o.name+'.pdf');
+}
+function exportJadJpg(){
+  var o=jdRangeName(),r0=o.r,r2={from:r0.from,to:addDays(r0.to,7),label:r0.label+' (ditambah 1 minggu berikutnya)',file:r0.file},d=jdData(r2);
+  if(!d.rows.length){toast('Belum ada jadwal pada periode itu.');return}
+  d.rows.forEach(function(x){x.ext=x.k>r0.to});
+  makeJadwalJpg(d,function(cv){cv.toBlob(function(b){if(b)saveFile(b,o.name+'.jpg');else toast('Gagal membuat gambar.')},'image/jpeg',0.92)});
+}
+function drawXl(){
+  var el=$('xlbar');if(!el)return;var ms=monthKeys(),cur=todayK.slice(0,7);
+  el.innerHTML='<select id="xlsel" aria-label="Periode jadwal"><option value="next2">2 bulan ke depan<\/option>'+ms.map(function(m){return '<option value="'+m+'">'+esc(monthLabel(m))+'<\/option>'}).join('')+'<\/select><button class="pri" id="xlbtn">Excel<\/button><button id="pdfjbtn">PDF<\/button><button id="jpgbtn">JPG<\/button>';
+  if(ms.indexOf(cur)>=0)$('xlsel').value=cur;
+  $('xlbtn').onclick=exportXlsx;$('pdfjbtn').onclick=exportJadPdf;$('jpgbtn').onclick=exportJadJpg;
+}
 function drawWarta(){
   var S=sundays();if(!S.length)return;
   if(!WK)WK=S.filter(function(k){return k>=todayK})[0]||S[S.length-1];
@@ -1014,7 +1181,7 @@ $('lbox').addEventListener('click',function(e){
     }).catch(function(){$('gh-err').textContent='Tidak bisa menghubungi GitHub. Periksa koneksi.'});
   }
 });
-drawCal();drawDetail();drawUp();drawWarta();drawJ2b();applyLayout();ghInit();
+drawCal();drawDetail();drawUp();drawWarta();drawJ2b();drawXl();applyLayout();ghInit();
 var tabs=document.getElementById('tabs');
 function show(id){
   document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===id)});
@@ -1097,7 +1264,7 @@ function ibd(k){var b=IBADAH[k];if(!b)return '';
 // Label tambahan (lab): 'Baptis', 'Baptis Anak', 'Baptis Sidi', 'Baptis Dewasa'. Indeks wilayah: 0=13A, 1=19A, 2=TA, 3=GR, 4=WTS, 5=BKR
 var NOTE={'2026-12-06':{2:{lab:['Tuan rumah Musyawarah Majelis (13.00 WIB)']}},'2027-01-03':{3:{lab:['Tuan rumah Musyawarah Majelis (13.00 WIB)']}},'2026-11-29':{0:{lab:['Baptis Anak'],t:['Diberikan baptis: Jayden Yosia Sagara','Orang tua: Kelvin Apriliano & Cipta Ritmi Bestarina'],l:['<div class="mu">Diberikan baptis:</div><div><b>Jayden Yosia Sagara</b></div><div class="mu" style="margin-top:4px">Orang tua: Kelvin Apriliano &amp; Cipta Ritmi Bestarina</div>']}}};
 // Perjamuan Kudus per tanggal: daftar indeks wilayah (0=13A, 1=19A, 2=TA, 3=GR, 4=WTS, 5=BKR). Pendeta tanpa PK = tidak dicantumkan di sini.
-var PKMAP={'2026-11-01':[1, 5],'2026-11-08':[2],'2026-11-15':[],'2026-11-22':[3],'2026-11-29':[0],'2026-12-06':[4],'2026-12-13':[5],'2026-12-20':[],'2026-12-25':[],'2026-12-27':[],'2027-01-01':[],'2027-01-03':[0, 3],'2027-01-10':[1],'2027-01-17':[2],'2027-01-24':[4],'2027-01-31':[5],'2027-02-07':[4, 3],'2027-02-14':[0],'2027-02-21':[1],'2027-02-28':[2],'2027-03-07':[5, 4],'2027-03-14':[3],'2027-03-21':[0],'2027-03-28':[1],'2027-04-04':[0, 2],'2027-04-11':[5],'2027-04-18':[4],'2027-04-25':[3],'2027-05-02':[1, 0],'2027-05-09':[2],'2027-05-16':[5],'2027-05-23':[4],'2027-05-30':[3],'2027-06-06':[2, 1],'2027-06-13':[0],'2027-06-20':[5],'2027-06-27':[4]};
+var PKMAP={'2026-11-01':[1, 5],'2026-11-08':[2],'2026-11-15':[],'2026-11-22':[3],'2026-11-29':[0],'2026-12-06':[4,5],'2026-12-13':[],'2026-12-20':[],'2026-12-25':[],'2026-12-27':[],'2027-01-01':[],'2027-01-03':[0, 3],'2027-01-10':[1],'2027-01-17':[2],'2027-01-24':[4],'2027-01-31':[5],'2027-02-07':[4, 3],'2027-02-14':[0],'2027-02-21':[1],'2027-02-28':[2],'2027-03-07':[5, 4],'2027-03-14':[3],'2027-03-21':[0],'2027-03-28':[1],'2027-04-04':[0, 2],'2027-04-11':[5],'2027-04-18':[4],'2027-04-25':[3],'2027-05-02':[1, 0],'2027-05-09':[2],'2027-05-16':[5],'2027-05-23':[4],'2027-05-30':[3],'2027-06-06':[2, 1],'2027-06-13':[0],'2027-06-20':[5],'2027-06-27':[4]};
 // Rencana Perjamuan Kudus Jan-Jun 2027: [indeks wilayah, pelayan, 1 = tuan rumah Musyawarah Majelis]
 var PKPLAN={"2027-01-03":[[3,"Pdt. Yohanes",1],[0,"Pdt. Heri"]],"2027-01-10":[[1,"Pdt. Heri"]],"2027-01-17":[[2,"Pdt. Heri"]],"2027-01-24":[[4,"Pdt. Heri"]],"2027-01-31":[[5,"Pdt. Heri"]],"2027-02-07":[[4,"Pdt. Yohanes",1],[3,"Pdt. Heri"]],"2027-02-14":[[0,"Pdt. Heri"]],"2027-02-21":[[1,"Pdt. Heri"]],"2027-02-28":[[2,"Pdt. Heri"]],"2027-03-07":[[5,"Pdt. Yohanes",1],[4,"Pdt. Heri"]],"2027-03-14":[[3,"Pdt. Heri"]],"2027-03-21":[[0,"Pdt. Heri"]],"2027-03-28":[[1,"Pdt. Heri"]],"2027-04-04":[[0,"Pdt. Yohanes",1],[2,"Pdt. Heri"]],"2027-04-11":[[5,"Pdt. Heri"]],"2027-04-18":[[4,"Pdt. Heri"]],"2027-04-25":[[3,"Pdt. Heri"]],"2027-05-02":[[1,"Pdt. Yohanes",1],[0,"Pdt. Heri"]],"2027-05-09":[[2,"Pdt. Heri"]],"2027-05-16":[[5,"Pdt. Heri"]],"2027-05-23":[[4,"Pdt. Heri"]],"2027-05-30":[[3,"Pdt. Heri"]],"2027-06-06":[[2,"Pdt. Yohanes",1],[1,"Pdt. Heri"]],"2027-06-13":[[0,"Pdt. Heri"]],"2027-06-20":[[5,"Pdt. Heri"]],"2027-06-27":[[4,"Pdt. Heri"]]};
 function isPK(k,i){var a=PKMAP[k];return !!a&&a.indexOf(i)>=0}
@@ -1125,8 +1292,8 @@ var JADWAL={
 '2026-11-15':['Pnt. Skunda','Pnt. Tego','Dkn. Igun','Pnt. Agus','Dkn. Widi','Pnt. Waluyo'],
 '2026-11-22':['Pnt. Darwin','Dkn. Niel','Pnt. Manto','Pdt. Heri','Pnt. Waris','Dkn. Ana'],
 '2026-11-29':['Pdt. Heri','Dkn. Widi','Pnt. Ngatemu','Dkn. Sulis','Pnt. Manto','Pnt. Waluyo'],
-'2026-12-06':['Pnt. Skunda','Pdt. Heri','Pnt. Dalimin','Pnt. Sutris','Pdt. Yohanes','Pnt. Rini'],
-'2026-12-13':['Pnt. Sigit','Dkn. Igun','Pnt. Agus','Pnt. Manto','Pnt. Nur','Pdt. Heri'],
+'2026-12-06':['Pnt. Skunda','Dkn. Igun','Pnt. Dalimin','Pnt. Sutris','Pdt. Yohanes','Pdt. Heri'],
+'2026-12-13':['Pnt. Sigit','Pdt. Heri','Pnt. Ngatemu','Pnt. Agus','Pnt. Nur','Pnt. Rini'],
 '2026-12-20':['Pnt. Obet','Dkn. Widi','Pdt. Heri','Dkn. Sulis','Dkn. Niel','Pnt. Waluyo'],
 '2026-12-25':['Pdt. Heri','Pnt. Manto','Pnt. Dalimin','Pnt. Sutris','Pnt. Waris','Pnt. Darwin'],
 '2026-12-27':['Pnt. Skunda','Pnt. Tego','Dkn. Igun','Dkn. Niel','Pdt. Heri','Dkn. Ana'],
@@ -1382,6 +1549,171 @@ function drawJ2b(){
     h+='</tr>'});
   el.innerHTML=h+'</tbody></table></div><p class="mu" style="margin:8px 0 0">PK = Perjamuan Kudus \u00b7 MM = tuan rumah Musyawarah Majelis (13.00 WIB) \u00b7 \u2013 = belum disusun</p>';
 }
+function pad2(n){return (n<10?'0':'')+n}
+function saveFile(blob,name){
+  if(window.claude&&claude.use){claude.use('downloads').then(function(dl){if(dl)return dl.save({filename:name,data:blob});dlFallback(blob,name)}).catch(function(e){if(e&&e.code==='declined')return;toast('Gagal menyimpan berkas.')})}
+  else dlFallback(blob,name);
+}
+function monthKeys(){var s={};Object.keys(JADWAL).concat(Object.keys(PKPLAN)).forEach(function(k){s[k.slice(0,7)]=1});return Object.keys(s).sort()}
+function monthLabel(ym){var p=ym.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function xlRange(v){
+  if(v==='next2'){var to=addMonths(todayK,2);return {from:todayK,to:to,label:'2 bulan ke depan ('+fmt(todayK).split(', ')[1]+' sampai '+fmt(to).split(', ')[1]+')',file:'2-bulan-ke-depan'}}
+  var p=v.split('-'),last=new Date(+p[0],+p[1],0).getDate();return {from:v+'-01',to:v+'-'+pad2(last),label:monthLabel(v),file:BLN[+p[1]-1]+'-'+p[0]};
+}
+function xlRows(r){
+  var ks=Object.keys(JADWAL).concat(Object.keys(PKPLAN)).filter(function(k,i,a){return a.indexOf(k)===i&&k>=r.from&&k<=r.to}).sort();
+  var R=[['Jadwal Pelayanan Majelis GKSBS Purwodadi - '+r.label],[],['Tanggal','Ibadah','Tema'].concat(WIL.map(function(w){return w[0]+' '+w[1]+' ('+w[2]+')'}),['Keterangan'])];
+  ks.forEach(function(k){
+    var J=JADWAL[k],P=PKPLAN[k]||[],hs=hostOf(k),I=IBADAH[k],ket=[],row=[fmt(k),I?I.n:'',I?I.t:''];
+    WIL.forEach(function(w,i){
+      var nm=J?J[i]:'';if(!J)P.forEach(function(x){if(x[0]===i)nm=x[1]});
+      var c=nm?(FULL[nm]||nm):'-';
+      if(nm&&isPK(k,i))c+=' (PK)';
+      if(hs.indexOf(i)>=0)c+=' (MM)';
+      row.push(c);
+      var N=NOTE[k]&&NOTE[k][i];
+      if(N){var tx=(N.lab||[]).filter(function(x){return x.indexOf('Musyawarah')<0}).join(', ');if(N.t)tx+=(tx?': ':'')+N.t.join('; ');if(tx)ket.push(w[0]+': '+tx)}
+    });
+    ITEMS.filter(function(e){return e.d===k}).forEach(function(e){ket.push((e.type==='info'?'Info: ':'Agenda: ')+e.t+(tm(e)?' ('+tm(e)+')':'')+(e.tp?' - '+e.tp:''))});
+    row.push(ket.join(' | '));R.push(row);
+  });
+  R.push([],['PK = Perjamuan Kudus; MM = tuan rumah Musyawarah Majelis (13.00 WIB); - = belum disusun']);
+  return R;
+}
+function exportXlsx(){
+  var r=xlRange($('xlsel').value),R=xlRows(r);
+  if(R.length<=6){toast('Belum ada jadwal pada periode itu.');return}
+  var name='Jadwal-GKSBS-Purwodadi-'+r.file;
+  if(window.XLSX){
+    var ws=XLSX.utils.aoa_to_sheet(R);ws['!cols']=[{wch:26},{wch:28},{wch:38},{wch:28},{wch:28},{wch:28},{wch:28},{wch:28},{wch:28},{wch:60}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Jadwal');
+    saveFile(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx');
+  }else{
+    var csv='\ufeff'+R.map(function(row){return row.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
+    saveFile(new Blob([csv],{type:'text/csv;charset=utf-8'}),name+'.csv');toast('Pembuat Excel belum siap, jadi diunduh sebagai CSV yang bisa dibuka di Excel.');
+  }
+}
+function jdData(r){
+  var ks=Object.keys(JADWAL).concat(Object.keys(PKPLAN)).filter(function(k,i,a){return a.indexOf(k)===i&&k>=r.from&&k<=r.to}).sort();
+  var rows=ks.map(function(k){
+    var J=JADWAL[k],P=PKPLAN[k]||[],hs=hostOf(k),I=IBADAH[k];
+    return {k:k,tgl:fmt(k),ib:I?I.n:'',cells:WIL.map(function(w,i){var nm=J?J[i]:'';if(!J)P.forEach(function(x){if(x[0]===i)nm=x[1]});return {t:nm?(FULL[nm]||nm):'',pd:nm&&nm.indexOf('Pdt.')===0?(PDT[nm]||'#d9d9d9'):null,pk:!!nm&&isPK(k,i),mm:hs.indexOf(i)>=0}})};
+  });
+  var ag=ITEMS.filter(function(e){return e.d>=r.from&&e.d<=r.to}).map(function(e){return fmt(e.d)+' - '+e.t+(tm(e)?' ('+tm(e)+')':'')+(e.tp?', '+e.tp:'')});
+  return {title:'Jadwal Pelayanan Majelis - '+r.label,rows:rows,ag:ag};
+}
+var KOP1='GEREJA KRISTEN SUMATERA BAGIAN SELATAN [GKSBS]',KOP2='Keputusan Dirjen Bimas Kristen (Protestan) Departemen Agama RI No. 100/1987  \u00b7  Anggota Persekutuan Gereja-gereja di Indonesia (PGI)',KOP3='Alamat : Purwodadi 13 A, Kec. Trimurjo, Kab. Lampung Tengah',LEG='PK = Perjamuan Kudus  \u00b7  MM = tuan rumah Musyawarah Majelis (13.00 WIB)  \u00b7  - = belum disusun';
+function makeJadwalPdf(d){
+  var JP=window.jspdf&&window.jspdf.jsPDF;if(!JP)return null;
+  var doc=new JP({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,M=10,CW=W-2*M,y=M,ac=hex2rgb(accentHex()),DK=[30,40,35],MU=[95,107,99],c0=34,cw=(CW-c0)/6;
+  function fnt(s,b,i,c){doc.setFont('helvetica',b?'bold':(i?'italic':'normal'));doc.setFontSize(s);var q=c||DK;doc.setTextColor(q[0],q[1],q[2])}
+  function lh(s){return s*0.36+0.8}
+  function head(){
+    doc.setFillColor(ac[0],ac[1],ac[2]);doc.rect(M,y,CW,10,'F');
+    fnt(8,1,0,[255,255,255]);doc.text('Tanggal',M+2,y+6.3);
+    WIL.forEach(function(w,i){var x=M+c0+i*cw;fnt(8.5,1,0,[255,255,255]);doc.text(w[0],x+cw/2,y+4.2,{align:'center'});fnt(6.5,0,0,[255,255,255]);doc.text(w[1]+' \u00b7 '+w[2].replace(' WIB',''),x+cw/2,y+8,{align:'center'})});
+    y+=10;
+  }
+  try{doc.addImage($('logo').textContent.trim(),'PNG',M,y,14,17.3)}catch(e){}
+  var cx=M+18+(CW-18)/2;
+  fnt(9,1);doc.text(KOP1,cx,y+3.5,{align:'center'});
+  fnt(15,1,0,ac);doc.text('PURWODADI',cx,y+9.2,{align:'center'});
+  fnt(6.5,0,0,MU);doc.text(KOP2,cx,y+12.8,{align:'center'});doc.text(KOP3,cx,y+15.8,{align:'center'});
+  y+=19.5;doc.setDrawColor(ac[0],ac[1],ac[2]);doc.setLineWidth(0.6);doc.line(M,y,W-M,y);doc.setLineWidth(0.2);doc.line(M,y+1,W-M,y+1);y+=5;
+  fnt(11,1);doc.text(d.title,M,y+3.5);y+=7;
+  head();
+  d.rows.forEach(function(r){
+    var cells=r.cells.map(function(c){fnt(7.5,c.pd?1:0);return {c:c,ls:c.t?doc.splitTextToSize(c.t,cw-3):['-']}});
+    var maxL=Math.max.apply(null,cells.map(function(x){return x.ls.length+(x.c.pk?1:0)+(x.c.mm?1:0)}));
+    fnt(8,1);var dl=doc.splitTextToSize(r.tgl,c0-3);fnt(6.5,0,1);var il=r.ib?doc.splitTextToSize(r.ib,c0-3):[];
+    var h=Math.max(maxL*lh(7.5)+3,dl.length*lh(8)+il.length*lh(6.5)+3,10);
+    if(y+h>H-M-4){doc.addPage();y=M;head()}
+    doc.setDrawColor(190,196,192);doc.setLineWidth(0.2);doc.rect(M,y,c0,h);
+    var yy=y+1.6;fnt(8,1);dl.forEach(function(l){doc.text(l,M+1.5,yy+lh(8)*0.78);yy+=lh(8)});fnt(6.5,0,1,MU);il.forEach(function(l){doc.text(l,M+1.5,yy+lh(6.5)*0.78);yy+=lh(6.5)});
+    cells.forEach(function(x,i){
+      var cx2=M+c0+i*cw;
+      if(x.c.pd){var f=hex2rgb(x.c.pd);doc.setFillColor(f[0],f[1],f[2]);doc.rect(cx2,y,cw,h,'F')}
+      doc.setDrawColor(190,196,192);doc.rect(cx2,y,cw,h);
+      var y2=y+1.6;fnt(7.5,x.c.pd?1:0,0,x.c.t?DK:MU);x.ls.forEach(function(l){doc.text(l,cx2+cw/2,y2+lh(7.5)*0.78,{align:'center'});y2+=lh(7.5)});
+      if(x.c.pk){fnt(7,1,0,x.c.pd?DK:ac);doc.text('PK',cx2+cw/2,y2+lh(7)*0.78,{align:'center'});y2+=lh(7.5)}
+      if(x.c.mm){fnt(7,1,0,x.c.pd?DK:ac);doc.text('MM',cx2+cw/2,y2+lh(7)*0.78,{align:'center'});y2+=lh(7.5)}
+    });
+    y+=h;
+  });
+  y+=4;
+  if(d.ag.length){if(y+12>H-M-4){doc.addPage();y=M}fnt(9,1,0,ac);doc.text('Agenda dan informasi',M,y+3.5);y+=6;d.ag.forEach(function(t){fnt(8);doc.splitTextToSize(t,CW).forEach(function(l){if(y+4>H-M-4){doc.addPage();y=M}doc.text(l,M+2,y+3);y+=lh(8)})});y+=2}
+  if(y+5>H-M-4){doc.addPage();y=M}fnt(7,0,1,MU);doc.text(LEG,M,y+3);
+  var n=doc.getNumberOfPages();if(n>1)for(var p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text('Hal. '+p+'/'+n,W/2,H-4,{align:'center'})}
+  return doc;
+}
+function makeJadwalJpg(d,cb){
+  var img=new Image(),done=false;
+  function go(){
+    if(done)return;done=true;
+    var ac=accentHex(),F='Arial, Helvetica, sans-serif',W=1700,M=40,CW=W-2*M,c0=190,cw=(CW-c0)/6;
+    function wrap(ctx,t,mw){var ws=String(t).split(' '),out=[],cur='';ws.forEach(function(w){var tt=cur?cur+' '+w:w;if(ctx.measureText(tt).width>mw&&cur){out.push(cur);cur=w}else cur=tt});if(cur)out.push(cur);return out}
+    function render(ctx,real,Hh){
+      function fT(t,x,yy){if(real)ctx.fillText(t,x,yy)}
+      function fR(x,yy,w,h){if(real)ctx.fillRect(x,yy,w,h)}
+      function sR(x,yy,w,h){if(real)ctx.strokeRect(x,yy,w,h)}
+      var y=M;if(real){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,Hh)}
+      var ok=img.naturalWidth>0,lw=ok?82:0;if(real&&ok)ctx.drawImage(img,M,y,82,102);
+      var cx=M+lw+14+(CW-lw-14)/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      ctx.fillStyle='#1f2a24';ctx.font='bold 21px '+F;fT(KOP1,cx,y+24);
+      ctx.fillStyle=ac;ctx.font='bold 40px '+F;fT('PURWODADI',cx,y+66);
+      ctx.fillStyle='#5d6b63';ctx.font='13px '+F;fT(KOP2,cx,y+88);fT(KOP3,cx,y+108);
+      y+=118;ctx.fillStyle=ac;fR(M,y,CW,4);fR(M,y+8,CW,2);y+=32;
+      ctx.textAlign='left';ctx.fillStyle='#1f2a24';ctx.font='bold 26px '+F;fT(d.title,M,y+20);y+=44;
+      ctx.fillStyle=ac;fR(M,y,CW,56);ctx.fillStyle='#ffffff';ctx.font='bold 16px '+F;fT('Tanggal',M+10,y+34);
+      ctx.textAlign='center';WIL.forEach(function(w,i){var x=M+c0+i*cw+cw/2;ctx.font='bold 19px '+F;fT(w[0],x,y+24);ctx.font='13px '+F;fT(w[1]+' \u00b7 '+w[2].replace(' WIB',''),x,y+44)});
+      y+=56;
+      d.rows.forEach(function(r){
+        ctx.font='bold 15px '+F;var dl=wrap(ctx,r.tgl,c0-18);ctx.font='italic 13px '+F;var ibt=r.ext?('Minggu berikutnya'+(r.ib?' \u00b7 '+r.ib:'')):r.ib;var il=ibt?wrap(ctx,ibt,c0-18):[];
+        var cells=r.cells.map(function(c){ctx.font=(c.pd?'bold ':'')+'15px '+F;return {c:c,ls:c.t?wrap(ctx,c.t,cw-16):['-']}});
+        var maxH=Math.max.apply(null,cells.map(function(x){return x.ls.length*20+(x.c.pk?24:0)+(x.c.mm?24:0)}))+18;
+        var h=Math.max(maxH,dl.length*20+il.length*18+18,54);
+        if(r.ext){ctx.fillStyle='#e3ece6';fR(M,y,c0,h)}ctx.strokeStyle='#bfc6c1';ctx.lineWidth=1;sR(M,y,c0,h);
+        ctx.textAlign='left';var yy=y+22;ctx.fillStyle='#1f2a24';ctx.font='bold 15px '+F;dl.forEach(function(l){fT(l,M+10,yy);yy+=20});ctx.fillStyle='#5d6b63';ctx.font='italic 13px '+F;il.forEach(function(l){fT(l,M+10,yy);yy+=18});
+        cells.forEach(function(x,i){
+          var cx0=M+c0+i*cw;if(x.c.pd){ctx.fillStyle=x.c.pd;fR(cx0,y,cw,h)}
+          ctx.strokeStyle='#bfc6c1';sR(cx0,y,cw,h);ctx.textAlign='center';var y2=y+24;
+          ctx.fillStyle=x.c.t?'#1f2a24':'#5d6b63';ctx.font=(x.c.pd?'bold ':'')+'15px '+F;x.ls.forEach(function(l){fT(l,cx0+cw/2,y2);y2+=20});
+          [x.c.pk?'PK':null,x.c.mm?'MM':null].forEach(function(tg){if(!tg)return;
+            var pw=40,px=cx0+cw/2-pw/2,py=y2-12;ctx.fillStyle=tg==='PK'?ac:'#ffffff';fR(px,py,pw,20);ctx.strokeStyle=ac;ctx.lineWidth=1.5;sR(px,py,pw,20);ctx.lineWidth=1;
+            ctx.fillStyle=tg==='PK'?'#ffffff':ac;ctx.font='bold 12px '+F;fT(tg,cx0+cw/2,py+15);y2+=24});
+        });
+        y+=h;
+      });
+      ctx.textAlign='left';y+=34;
+      if(d.ag.length){ctx.fillStyle=ac;ctx.font='bold 19px '+F;fT('Agenda dan informasi',M,y);y+=10;ctx.fillStyle='#1f2a24';ctx.font='15px '+F;d.ag.forEach(function(t){wrap(ctx,t,CW-20).forEach(function(l){y+=22;fT(l,M+10,y)})});y+=26}
+      ctx.fillStyle='#5d6b63';ctx.font='italic 13px '+F;fT(LEG,M,y);y+=M;
+      return y;
+    }
+    var tmp=document.createElement('canvas');tmp.width=W;tmp.height=10;
+    var Hh=Math.ceil(render(tmp.getContext('2d'),false,10));
+    var cv=document.createElement('canvas');cv.width=W;cv.height=Hh;render(cv.getContext('2d'),true,Hh);cb(cv);
+  }
+  img.onload=go;img.onerror=go;img.src=$('logo').textContent.trim();
+}
+function jdRangeName(){var r=xlRange($('xlsel').value);return {r:r,name:'Jadwal-GKSBS-Purwodadi-'+r.file}}
+function exportJadPdf(){
+  var o=jdRangeName(),d=jdData(o.r);if(!d.rows.length){toast('Belum ada jadwal pada periode itu.');return}
+  var doc=null;try{doc=makeJadwalPdf(d)}catch(e){doc=null}
+  if(!doc){toast('Pembuat PDF belum siap. Coba lagi sebentar.');return}
+  saveFile(doc.output('blob'),o.name+'.pdf');
+}
+function exportJadJpg(){
+  var o=jdRangeName(),r0=o.r,r2={from:r0.from,to:addDays(r0.to,7),label:r0.label+' (ditambah 1 minggu berikutnya)',file:r0.file},d=jdData(r2);
+  if(!d.rows.length){toast('Belum ada jadwal pada periode itu.');return}
+  d.rows.forEach(function(x){x.ext=x.k>r0.to});
+  makeJadwalJpg(d,function(cv){cv.toBlob(function(b){if(b)saveFile(b,o.name+'.jpg');else toast('Gagal membuat gambar.')},'image/jpeg',0.92)});
+}
+function drawXl(){
+  var el=$('xlbar');if(!el)return;var ms=monthKeys(),cur=todayK.slice(0,7);
+  el.innerHTML='<select id="xlsel" aria-label="Periode jadwal"><option value="next2">2 bulan ke depan</option>'+ms.map(function(m){return '<option value="'+m+'">'+esc(monthLabel(m))+'</option>'}).join('')+'</select><button class="pri" id="xlbtn">Excel</button><button id="pdfjbtn">PDF</button><button id="jpgbtn">JPG</button>';
+  if(ms.indexOf(cur)>=0)$('xlsel').value=cur;
+  $('xlbtn').onclick=exportXlsx;$('pdfjbtn').onclick=exportJadPdf;$('jpgbtn').onclick=exportJadJpg;
+}
 function drawWarta(){
   var S=sundays();if(!S.length)return;
   if(!WK)WK=S.filter(function(k){return k>=todayK})[0]||S[S.length-1];
@@ -1466,7 +1798,7 @@ $('lbox').addEventListener('click',function(e){
     }).catch(function(){$('gh-err').textContent='Tidak bisa menghubungi GitHub. Periksa koneksi.'});
   }
 });
-drawCal();drawDetail();drawUp();drawWarta();drawJ2b();applyLayout();ghInit();
+drawCal();drawDetail();drawUp();drawWarta();drawJ2b();drawXl();applyLayout();ghInit();
 var tabs=document.getElementById('tabs');
 function show(id){
   document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===id)});
